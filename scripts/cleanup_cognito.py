@@ -8,6 +8,8 @@ ssm = boto3.client("ssm", region_name=REGION)
 
 def cleanup_cognito():
     """Delete Cognito resources"""
+    import time
+    
     try:
         user_pool_id = ssm.get_parameter(Name="/app/travelplanner/cognito_user_pool_id")["Parameter"]["Value"]
         
@@ -17,6 +19,8 @@ def cleanup_cognito():
         try:
             cognito.delete_user_pool_domain(Domain=domain_name, UserPoolId=user_pool_id)
             print(f"✅ Deleted domain: {domain_name}")
+            # Wait for domain deletion to complete
+            time.sleep(5)
         except Exception:
             pass
         

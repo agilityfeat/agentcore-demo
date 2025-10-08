@@ -99,9 +99,13 @@ python scripts/test_runtime.py
 To delete all created resources:
 
 ```bash
-python scripts/cleanup_memory.py
+# If deployed to Runtime
+agentcore destroy
+
+# Cleanup other resources
 python scripts/cleanup_gateway.py  # If using gateway
 python scripts/cleanup_cognito.py  # If using authentication
+python scripts/cleanup_memory.py
 ```
 
 ## Example Queries
