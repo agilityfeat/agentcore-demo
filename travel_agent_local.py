@@ -2,8 +2,6 @@ from bedrock_agentcore.runtime import BedrockAgentCoreApp
 from strands import Agent
 from strands.models import BedrockModel
 from strands.tools import tool
-from travel_memory import get_memory_hooks
-import os
 
 MODEL_ID = "us.anthropic.claude-3-7-sonnet-20250219-v1:0"
 
@@ -11,8 +9,7 @@ SYSTEM_PROMPT = """You are a helpful travel planning assistant.
 Your role is to help users plan their trips by:
 - Searching for available flights
 - Providing destination information
-- Remembering user preferences and past conversations
-- Offering personalized travel recommendations
+- Offering travel recommendations
 
 Use the available tools to provide accurate information."""
 
@@ -115,15 +112,13 @@ def get_destination_info(city: str) -> str:
 • Travel Tips: {info['tips']}"""
 
 
-# Create the agent with memory hooks
+# Create the agent
 model = BedrockModel(model_id=MODEL_ID)
-memory_hooks = get_memory_hooks()
 
 agent = Agent(
     model=model,
     tools=[search_flights, get_destination_info],
-    system_prompt=SYSTEM_PROMPT,
-    hooks=[memory_hooks]
+    system_prompt=SYSTEM_PROMPT
 )
 
 # Initialize AgentCore Runtime App

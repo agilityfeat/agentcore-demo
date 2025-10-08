@@ -1,14 +1,17 @@
 # Travel Planner AI Agent
 
-A simple travel planning agent built with Amazon Bedrock AgentCore and Strands Agents SDK.
+A travel planning agent demonstrating the journey from local PoC to production-ready deployment using Amazon Bedrock AgentCore and Strands Agents SDK.
 
-## Features
+## Architecture Overview
 
-- **Search Flights**: Find available flights between cities with pricing and schedules
-- **Destination Info**: Get comprehensive destination guides with attractions, weather, and travel tips
-- **Short-Term Memory**: Maintains conversation context within sessions
-- **Long-Term Memory**: Remembers user preferences and travel history across sessions
-- **AgentCore Gateway**: Centralized MCP-compatible tools via Lambda functions
+This demo showcases two implementations:
+
+1. **Local PoC Agent** (`travel_agent_local.py`): Simple agent with inline tools for rapid prototyping
+2. **Production Agent** (`travel_agent_production.py`): Enterprise-ready agent with:
+   - **Memory**: Short and long-term context via AgentCore Memory
+   - **Gateway**: Centralized MCP-compatible tools via Lambda
+   - **Identity**: OAuth authentication with Cognito
+   - **Observability**: Built-in monitoring and logging
 
 ## Prerequisites
 
@@ -24,19 +27,27 @@ A simple travel planning agent built with Amazon Bedrock AgentCore and Strands A
 pip install -r requirements.txt
 ```
 
-## Setup Resources
+## Quick Start
 
-### Option 1: Local Tools (Simple)
+### Step 1: Run Local PoC Agent
 
-Setup memory only:
+No setup required - just run:
 
 ```bash
-python scripts/setup_memory.py
+python travel_agent_local.py
 ```
 
-### Option 2: Gateway Tools (Production-Ready)
+Test it:
 
-Setup memory, authentication, and gateway:
+```bash
+curl -X POST http://localhost:8080/invocations \
+  -H "Content-Type: application/json" \
+  -d '{"prompt": "I want to fly from New York to Paris on 2025-06-15"}'
+```
+
+### Step 2: Deploy Production Agent
+
+Setup AWS resources:
 
 ```bash
 python scripts/setup_memory.py
@@ -45,50 +56,42 @@ python scripts/setup_gateway.py
 ```
 
 This creates:
-- AgentCore Memory resource with USER_PREFERENCE and SEMANTIC strategies
-- Cognito User Pool and Client for OAuth authentication
+- AgentCore Memory with USER_PREFERENCE and SEMANTIC strategies
+- Cognito User Pool and Client for OAuth
 - Lambda function with travel tools
-- AgentCore Gateway with MCP endpoint and JWT authentication
-- IAM roles for Lambda and Gateway
-- SSM parameters for configuration
+- AgentCore Gateway with MCP endpoint and JWT auth
+- IAM roles and SSM parameters
 
-## Local Testing
+#### Local Testing
 
-### With Local Tools:
-
-```bash
-python travel_planner_agent.py
-```
-
-### With Gateway Tools:
+Test Production Agent Locally:
 
 ```bash
-python travel_planner_agent_gateway.py
+python travel_agent_production.py
 ```
-
-### Test the agent:
+Then in another terminal:
 
 ```bash
 curl -X POST http://localhost:8080/invocations \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "I want to fly from New York to Paris on 2025-06-15"}'
+  -d '{"prompt": "Tell me about Tokyo"}'
 ```
 
-## Deploy to AWS
+### Step 3: Deploy to AgentCore Runtime
 
-### Deploy to AgentCore Runtime:
+Deploy production agent to AWS:
 
 ```bash
 python scripts/deploy_runtime.py
 ```
 
 This will:
-- Create IAM execution role for Runtime
-- Configure agent with Cognito authentication
+- Create IAM execution role
 - Build and deploy Docker container
+- Configure Memory, Gateway, and Cognito integration
 - Wait for deployment to be READY
 
-### Test Deployed Agent:
+Test deployed agent:
 
 ```bash
 python scripts/test_runtime.py
@@ -102,9 +105,9 @@ To delete all created resources:
 # If deployed to Runtime
 agentcore destroy
 
-# Cleanup other resources
-python scripts/cleanup_gateway.py  # If using gateway
-python scripts/cleanup_cognito.py  # If using authentication
+# Cleanup AWS resources
+python scripts/cleanup_gateway.py
+python scripts/cleanup_cognito.py
 python scripts/cleanup_memory.py
 ```
 
@@ -124,10 +127,20 @@ python scripts/cleanup_memory.py
 
 Additional destinations available for information: Paris, Tokyo, Sydney, London, New York
 
-## Memory Capabilities
+## Key Differences: PoC vs Production
 
-The agent uses Amazon Bedrock AgentCore Memory to:
-- **Short-Term Memory**: Remember conversation context within the current session
+| Feature | Local PoC | Production |
+|---------|-----------|------------|
+| Tools | Inline Python functions | Lambda via Gateway (MCP) |
+| Memory | None | Short & long-term via AgentCore |
+| Authentication | None | OAuth with Cognito |
+| Scalability | Single instance | Auto-scaling Runtime |
+| Monitoring | Basic logs | Full observability |
+| Deployment | Local only | AWS-hosted |
+
+## Memory Capabilities (Production Only)
+
+- **Short-Term Memory**: Conversation context within sessions
 - **Long-Term Memory**: 
-  - USER_PREFERENCE strategy: Learn traveler preferences (budget, travel style, destinations)
-  - SEMANTIC strategy: Store factual information from conversations
+  - USER_PREFERENCE: Traveler preferences and behavior
+  - SEMANTIC: Factual information from conversations

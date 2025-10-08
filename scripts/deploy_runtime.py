@@ -180,7 +180,7 @@ def deploy_runtime():
     # Configure deployment
     print("📝 Configuring deployment...")
     agentcore_runtime.configure(
-        entrypoint="travel_planner_agent_gateway.py",
+        entrypoint="travel_agent_production.py",
         execution_role=execution_role_arn,
         auto_create_ecr=True,
         requirements_file="requirements.txt",
