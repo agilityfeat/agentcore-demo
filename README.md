@@ -8,6 +8,7 @@ A simple travel planning agent built with Amazon Bedrock AgentCore and Strands A
 - **Destination Info**: Get comprehensive destination guides with attractions, weather, and travel tips
 - **Short-Term Memory**: Maintains conversation context within sessions
 - **Long-Term Memory**: Remembers user preferences and travel history across sessions
+- **AgentCore Gateway**: Centralized MCP-compatible tools via Lambda functions
 
 ## Prerequisites
 
@@ -23,33 +24,54 @@ A simple travel planning agent built with Amazon Bedrock AgentCore and Strands A
 pip install -r requirements.txt
 ```
 
-## Setup Memory Resources
+## Setup Resources
 
-Before running the agent, create the required AgentCore Memory resources:
+### Option 1: Local Tools (Simple)
+
+Setup memory only:
 
 ```bash
 python scripts/setup_memory.py
 ```
 
+### Option 2: Gateway Tools (Production-Ready)
+
+Setup memory, authentication, and gateway:
+
+```bash
+python scripts/setup_memory.py
+python scripts/setup_cognito.py
+python scripts/setup_gateway.py
+```
+
 This creates:
 - AgentCore Memory resource with USER_PREFERENCE and SEMANTIC strategies
-- SSM parameter to store memory ID
+- Cognito User Pool and Client for OAuth authentication
+- Lambda function with travel tools
+- AgentCore Gateway with MCP endpoint and JWT authentication
+- IAM roles for Lambda and Gateway
+- SSM parameters for configuration
 
 ## Local Testing
 
-```bash
-# Start the agent
-python travel_planner_agent.py
+### With Local Tools:
 
-# Test in another terminal
+```bash
+python travel_planner_agent.py
+```
+
+### With Gateway Tools:
+
+```bash
+python travel_planner_agent_gateway.py
+```
+
+### Test the agent:
+
+```bash
 curl -X POST http://localhost:8080/invocations \
   -H "Content-Type: application/json" \
   -d '{"prompt": "I want to fly from New York to Paris on 2025-06-15"}'
-
-# Get destination info
-curl -X POST http://localhost:8080/invocations \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "Tell me about Tokyo"}'
 ```
 
 ## Deploy to AWS
@@ -69,6 +91,8 @@ To delete all created resources:
 
 ```bash
 python scripts/cleanup_memory.py
+python scripts/cleanup_gateway.py  # If using gateway
+python scripts/cleanup_cognito.py  # If using authentication
 ```
 
 ## Example Queries

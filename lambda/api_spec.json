@@ -1,0 +1,38 @@
+[
+    {
+        "name": "search_flights",
+        "description": "Search for available flights between two cities with pricing and schedules",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "origin": {
+                    "type": "string",
+                    "description": "Departure city (e.g., 'New York', 'London')"
+                },
+                "destination": {
+                    "type": "string",
+                    "description": "Arrival city (e.g., 'Paris', 'Tokyo')"
+                },
+                "date": {
+                    "type": "string",
+                    "description": "Travel date in YYYY-MM-DD format"
+                }
+            },
+            "required": ["origin", "destination", "date"]
+        }
+    },
+    {
+        "name": "get_destination_info",
+        "description": "Get comprehensive destination information including attractions, weather, and travel tips",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "description": "Destination city name (e.g., 'Paris', 'Tokyo', 'Sydney')"
+                }
+            },
+            "required": ["city"]
+        }
+    }
+]
