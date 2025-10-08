@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Planner AI Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌍 Travel Planner AI Agent</h1>
+            <p>Your intelligent travel planning assistant</p>
+            <div id="session-info"></div>
+        </header>
+        
+        <div id="chat-container">
+            <div id="messages">
+                <div class="welcome-message">
+                    <h3>Welcome! 👋</h3>
+                    <p>I'm your AI travel assistant. I can help you with:</p>
+                    <ul>
+                        <li>🛫 Finding flights between cities</li>
+                        <li>🗺️ Destination information and travel tips</li>
+                        <li>💡 Personalized travel recommendations</li>
+                    </ul>
+                    <p>Ask me anything about your travel plans!</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input type="text" id="user-input" placeholder="Ask about flights, destinations, or travel tips..." />
+            <button id="send-btn">Send</button>
+        </div>
+        
+        <div id="status"></div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

@@ -4,3 +4,4 @@ bedrock-agentcore-starter-toolkit
 boto3
 mcp>=1.9.0
 requests
+flask
