@@ -1,4 +1,3 @@
-from bedrock_agentcore.runtime import BedrockAgentCoreApp
 from strands import Agent
 from strands.models import BedrockModel
 from strands.tools import tool
@@ -121,17 +120,17 @@ agent = Agent(
     system_prompt=SYSTEM_PROMPT
 )
 
-# Initialize AgentCore Runtime App
-app = BedrockAgentCoreApp()
-
-
-@app.entrypoint
-def invoke(payload):
-    """AgentCore Runtime entrypoint function"""
-    user_input = payload.get("prompt", "")
-    response = agent(user_input)
-    return {"result": response.message}
-
 
 if __name__ == "__main__":
-    app.run()
+    print("🚀 Travel Planner PoC Agent")
+    print("Type 'quit' to exit\n")
+    
+    while True:
+        user_input = input("You: ").strip()
+        if user_input.lower() in ['quit', 'exit']:
+            break
+        if not user_input:
+            continue
+        
+        response = agent(user_input)
+        print(f"\nAgent: {response.message}\n")

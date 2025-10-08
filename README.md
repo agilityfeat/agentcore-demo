@@ -37,12 +37,10 @@ No setup required - just run:
 python travel_agent_local.py
 ```
 
-Test it:
-
-```bash
-curl -X POST http://localhost:8080/invocations \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "I want to fly from New York to Paris on 2025-06-15"}'
+Interact via CLI:
+```
+You: I want to fly from New York to Paris on 2025-06-15
+Agent: [response]
 ```
 
 ### Step 2: Deploy Production Agent
@@ -131,12 +129,13 @@ Additional destinations available for information: Paris, Tokyo, Sydney, London,
 
 | Feature | Local PoC | Production |
 |---------|-----------|------------|
+| Interface | CLI | HTTP API |
 | Tools | Inline Python functions | Lambda via Gateway (MCP) |
 | Memory | None | Short & long-term via AgentCore |
 | Authentication | None | OAuth with Cognito |
 | Scalability | Single instance | Auto-scaling Runtime |
 | Monitoring | Basic logs | Full observability |
-| Deployment | Local only | AWS-hosted |
+| Deployment | Local CLI only | AWS-hosted |
 
 ## Memory Capabilities (Production Only)
 
