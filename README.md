@@ -76,13 +76,22 @@ curl -X POST http://localhost:8080/invocations \
 
 ## Deploy to AWS
 
-```bash
-# Configure and deploy
-agentcore configure -e travel_planner_agent.py
-agentcore launch
+### Deploy to AgentCore Runtime:
 
-# Test deployed agent
-agentcore invoke '{"prompt": "Find flights from London to Tokyo on 2025-07-20"}'
+```bash
+python scripts/deploy_runtime.py
+```
+
+This will:
+- Create IAM execution role for Runtime
+- Configure agent with Cognito authentication
+- Build and deploy Docker container
+- Wait for deployment to be READY
+
+### Test Deployed Agent:
+
+```bash
+python scripts/test_runtime.py
 ```
 
 ## Cleanup
