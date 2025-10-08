@@ -35,33 +35,94 @@ def create_runtime_execution_role():
         "Version": "2012-10-17",
         "Statement": [
             {
+                "Sid": "ECRImageAccess",
                 "Effect": "Allow",
-                "Action": ["bedrock:InvokeModel"],
-                "Resource": f"arn:aws:bedrock:{REGION}::foundation-model/*"
+                "Action": ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
+                "Resource": f"arn:aws:ecr:{REGION}:{account_id}:repository/*"
             },
             {
+                "Sid": "ECRTokenAccess",
+                "Effect": "Allow",
+                "Action": ["ecr:GetAuthorizationToken"],
+                "Resource": "*"
+            },
+            {
+                "Effect": "Allow",
+                "Action": ["logs:DescribeLogStreams", "logs:CreateLogGroup"],
+                "Resource": f"arn:aws:logs:{REGION}:{account_id}:log-group:/aws/bedrock-agentcore/runtimes/*"
+            },
+            {
+                "Effect": "Allow",
+                "Action": ["logs:DescribeLogGroups"],
+                "Resource": f"arn:aws:logs:{REGION}:{account_id}:log-group:*"
+            },
+            {
+                "Effect": "Allow",
+                "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                "Resource": f"arn:aws:logs:{REGION}:{account_id}:log-group:/aws/bedrock-agentcore/runtimes/*:log-stream:*"
+            },
+            {
+                "Effect": "Allow",
+                "Action": [
+                    "xray:PutTraceSegments",
+                    "xray:PutTelemetryRecords",
+                    "xray:GetSamplingRules",
+                    "xray:GetSamplingTargets"
+                ],
+                "Resource": "*"
+            },
+            {
+                "Effect": "Allow",
+                "Resource": "*",
+                "Action": "cloudwatch:PutMetricData",
+                "Condition": {
+                    "StringEquals": {"cloudwatch:namespace": "bedrock-agentcore"}
+                }
+            },
+            {
+                "Sid": "GetAgentAccessToken",
+                "Effect": "Allow",
+                "Action": [
+                    "bedrock-agentcore:GetWorkloadAccessToken",
+                    "bedrock-agentcore:GetWorkloadAccessTokenForJWT",
+                    "bedrock-agentcore:GetWorkloadAccessTokenForUserId"
+                ],
+                "Resource": [
+                    f"arn:aws:bedrock-agentcore:{REGION}:{account_id}:workload-identity-directory/default",
+                    f"arn:aws:bedrock-agentcore:{REGION}:{account_id}:workload-identity-directory/default/workload-identity/travel_planner_agent-*"
+                ]
+            },
+            {
+                "Sid": "BedrockModelInvocation",
+                "Effect": "Allow",
+                "Action": [
+                    "bedrock:InvokeModel",
+                    "bedrock:InvokeModelWithResponseStream",
+                    "bedrock:ApplyGuardrail",
+                    "bedrock:Retrieve"
+                ],
+                "Resource": [
+                    f"arn:aws:bedrock:*::foundation-model/*",
+                    f"arn:aws:bedrock:*:{account_id}:inference-profile/*"
+                ]
+            },
+            {
+                "Sid": "GatewayAccess",
+                "Effect": "Allow",
+                "Action": ["bedrock-agentcore:InvokeGateway"],
+                "Resource": f"arn:aws:bedrock-agentcore:{REGION}:{account_id}:gateway/*"
+            },
+            {
+                "Sid": "MemoryAccess",
+                "Effect": "Allow",
+                "Action": ["bedrock-agentcore:*"],
+                "Resource": f"arn:aws:bedrock-agentcore:{REGION}:{account_id}:memory/*"
+            },
+            {
+                "Sid": "SSMParameterAccess",
                 "Effect": "Allow",
                 "Action": ["ssm:GetParameter"],
                 "Resource": f"arn:aws:ssm:{REGION}:{account_id}:parameter/app/travelplanner/*"
-            },
-            {
-                "Effect": "Allow",
-                "Action": [
-                    "ecr:GetAuthorizationToken",
-                    "ecr:BatchGetImage",
-                    "ecr:GetDownloadUrlForLayer"
-                ],
-                "Resource": "*"
-            },
-            {
-                "Effect": "Allow",
-                "Action": [
-                    "bedrock-agentcore-memory:*",
-                    "logs:CreateLogGroup",
-                    "logs:CreateLogStream",
-                    "logs:PutLogEvents"
-                ],
-                "Resource": "*"
             }
         ]
     }
