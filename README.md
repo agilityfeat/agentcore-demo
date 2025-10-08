@@ -6,6 +6,8 @@ A simple travel planning agent built with Amazon Bedrock AgentCore and Strands A
 
 - **Search Flights**: Find available flights between cities with pricing and schedules
 - **Destination Info**: Get comprehensive destination guides with attractions, weather, and travel tips
+- **Short-Term Memory**: Maintains conversation context within sessions
+- **Long-Term Memory**: Remembers user preferences and travel history across sessions
 
 ## Prerequisites
 
@@ -20,6 +22,18 @@ A simple travel planning agent built with Amazon Bedrock AgentCore and Strands A
 ```bash
 pip install -r requirements.txt
 ```
+
+## Setup Memory Resources
+
+Before running the agent, create the required AgentCore Memory resources:
+
+```bash
+python scripts/setup_memory.py
+```
+
+This creates:
+- AgentCore Memory resource with USER_PREFERENCE and SEMANTIC strategies
+- SSM parameter to store memory ID
 
 ## Local Testing
 
@@ -49,6 +63,14 @@ agentcore launch
 agentcore invoke '{"prompt": "Find flights from London to Tokyo on 2025-07-20"}'
 ```
 
+## Cleanup
+
+To delete all created resources:
+
+```bash
+python scripts/cleanup_memory.py
+```
+
 ## Example Queries
 
 - "I want to fly from New York to Paris on 2025-06-15"
@@ -64,3 +86,11 @@ agentcore invoke '{"prompt": "Find flights from London to Tokyo on 2025-07-20"}'
 - Los Angeles ↔ Sydney
 
 Additional destinations available for information: Paris, Tokyo, Sydney, London, New York
+
+## Memory Capabilities
+
+The agent uses Amazon Bedrock AgentCore Memory to:
+- **Short-Term Memory**: Remember conversation context within the current session
+- **Long-Term Memory**: 
+  - USER_PREFERENCE strategy: Learn traveler preferences (budget, travel style, destinations)
+  - SEMANTIC strategy: Store factual information from conversations
